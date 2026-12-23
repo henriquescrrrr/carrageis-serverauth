@@ -47,6 +47,9 @@ public final class AuthService {
     /** Late-initialized: centralised security event logger. */
     private SecurityLogger securityLogger;
 
+    /** Null when bot-protection.register-captcha is off. */
+    private RegisterCaptcha registerCaptcha;
+
     private final ConcurrentHashMap<UUID, Boolean> recoveryChallengePassed = new ConcurrentHashMap<>();
     private final SecureRandom secureRandom = new SecureRandom();
 
@@ -84,6 +87,24 @@ public final class AuthService {
     }
 
     /** Returns the fingerprint service (may be null if not yet initialized). */
+    public void setRegisterCaptcha(RegisterCaptcha registerCaptcha) {
+        this.registerCaptcha = registerCaptcha;
+    }
+
+    /** The /register captcha, or null when it is turned off. */
+    public RegisterCaptcha registerCaptcha() {
+        return registerCaptcha;
+    }
+
+    /** Tells an unregistered player how to register, with their captcha code when it is on. */
+    public void sendRegisterUsage(Player p) {
+        if (registerCaptcha == null) {
+            msg.send(p, "register.usage");
+            return;
+        }
+        msg.send(p, "register.usage-captcha", Map.of("code", registerCaptcha.codeFor(p.getUniqueId())));
+    }
+
     public ClientFingerprintService getFingerprintService() {
         return fingerprintService;
     }
@@ -318,6 +339,7 @@ public final class AuthService {
     public void handleQuit(Player p) {
         String ip = IpUtil.ipString(p.getAddress() != null ? p.getAddress().getAddress() : null);
         sessions.recordQuit(p.getUniqueId(), ip, Instant.now());
+        if (registerCaptcha != null) registerCaptcha.clear(p.getUniqueId());
 
         String lower = normalize(p.getName());
         async.supply(() -> repo.findByUsernameLower(lower)).thenAccept(opt -> {
@@ -390,7 +412,10 @@ public final class AuthService {
 
         async.supply(() -> repo.findByUsernameLower(lower)).thenAccept(opt -> {
             if (opt.isEmpty()) {
-                async.sync(() -> msg.send(p, "login.not-registered"));
+                async.sync(() -> {
+                    if (registerCaptcha != null) sendRegisterUsage(p);
+                    else msg.send(p, "login.not-registered");
+                });
                 return;
             }
 

@@ -4,6 +4,7 @@ auth:
   title:
     register: "&cINSCRIPTION"
     register-sub: "&7Utilisez &f/register <mot de passe> <mot de passe>"
+    register-sub-captcha: "&7Code : &f{code}"
     login: "&cCONNEXION"
     login-sub: "&7Utilisez &f/login <mot de passe>"
     twofa: "&6A2F REQUIS"
@@ -25,6 +26,10 @@ register:
   password-too-short: "{prefix} &cLe mot de passe doit comporter au moins &f{min}&c caractères."
   password-mismatch: "{prefix} &cLes mots de passe ne correspondent pas."
   success: "{prefix} &aInscription réussie !"
+  usage-captcha: "{prefix} &7Pour vous inscrire, tapez : &f/register <mot de passe> <mot de passe> {code}"
+  captcha-missing: "{prefix} &cLe code manque à la fin. Tapez : &f/register <mot de passe> <mot de passe> {code}"
+  captcha-wrong: "{prefix} &cCode incorrect. Tapez : &f/register <mot de passe> <mot de passe> {code}"
+  captcha-kick: "&cTrop de codes incorrects. Reconnectez-vous pour en recevoir un nouveau."
 
 recovery-recommend:
   line1: "{prefix} &eNous vous recommandons fortement de configurer une question de récupération, afin de pouvoir récupérer votre compte en cas d'oubli du mot de passe."

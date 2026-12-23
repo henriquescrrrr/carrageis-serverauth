@@ -4,6 +4,7 @@ auth:
   title:
     register: "&cREGISTAR"
     register-sub: "&7Usa &f/register <password> <password>"
+    register-sub-captcha: "&7Código: &f{code}"
     login: "&cLOGIN"
     login-sub: "&7Usa &f/login <password>"
     twofa: "&62FA NECESSÁRIO"
@@ -25,6 +26,10 @@ register:
   password-too-short: "{prefix} &cA palavra-passe tem de ter pelo menos &f{min}&c caracteres."
   password-mismatch: "{prefix} &cAs palavras-passe não coincidem."
   success: "{prefix} &aRegistado!"
+  usage-captcha: "{prefix} &7Para te registares, escreve: &f/register <palavra-passe> <palavra-passe> {code}"
+  captcha-missing: "{prefix} &cFalta o código no fim. Escreve: &f/register <palavra-passe> <palavra-passe> {code}"
+  captcha-wrong: "{prefix} &cO código está errado. Escreve: &f/register <palavra-passe> <palavra-passe> {code}"
+  captcha-kick: "&cCódigo errado vezes demais. Volta a entrar para receberes um código novo."
 
 recovery-recommend:
   line1: "{prefix} &eRecomendamos fortemente que configures perguntas de recuperação de conta, para caso te esqueças da tua password, possas recuperá-la."

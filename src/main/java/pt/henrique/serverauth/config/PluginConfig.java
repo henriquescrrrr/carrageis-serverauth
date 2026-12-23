@@ -22,7 +22,8 @@ public record PluginConfig(
         WebConfig web,
         AutoLoginConfig autoLogin,
         FingerprintConfig fingerprint,
-        FloodgateConfig floodgate
+        FloodgateConfig floodgate,
+        BotProtectionConfig botProtection
 ) {
 
     public static PluginConfig load(FileConfiguration cfg) {
@@ -48,6 +49,7 @@ public record PluginConfig(
         AutoLoginConfig autoLogin = AutoLoginConfig.from(cfg.getConfigurationSection("autologin"));
         FingerprintConfig fingerprint = FingerprintConfig.from(cfg.getConfigurationSection("fingerprint"));
         FloodgateConfig floodgate = FloodgateConfig.from(cfg.getConfigurationSection("floodgate"));
+        BotProtectionConfig botProtection = BotProtectionConfig.from(cfg.getConfigurationSection("bot-protection"));
 
         return new PluginConfig(
                 language,
@@ -64,7 +66,8 @@ public record PluginConfig(
                 web,
                 autoLogin,
                 fingerprint,
-                floodgate
+                floodgate,
+                botProtection
         );
     }
 
@@ -79,6 +82,19 @@ public record PluginConfig(
         static FloodgateConfig from(ConfigurationSection sec) {
             boolean autoLogin = sec == null || sec.getBoolean("auto-login", true);
             return new FloodgateConfig(autoLogin);
+        }
+    }
+
+    /** Defences against the scanners that join offline-mode servers, try a
+     *  blind "/register x x" and leave. All on by default. */
+    public record BotProtectionConfig(boolean registerCaptcha, int captchaMaxAttempts,
+                                      boolean hideUntilAuthenticated, boolean filterConsolePasswords) {
+        static BotProtectionConfig from(ConfigurationSection sec) {
+            boolean captcha = sec == null || sec.getBoolean("register-captcha", true);
+            int maxAttempts = sec != null ? sec.getInt("captcha-max-attempts", 5) : 5;
+            boolean hide = sec == null || sec.getBoolean("hide-until-authenticated", true);
+            boolean filter = sec == null || sec.getBoolean("filter-console-passwords", true);
+            return new BotProtectionConfig(captcha, Math.max(0, maxAttempts), hide, filter);
         }
     }
 

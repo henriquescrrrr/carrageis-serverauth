@@ -4,6 +4,7 @@ auth:
   title:
     register: "&cREGISTER"
     register-sub: "&7Use &f/register <password> <password>"
+    register-sub-captcha: "&7Code: &f{code}"
     login: "&cLOGIN"
     login-sub: "&7Use &f/login <password>"
     twofa: "&62FA REQUIRED"
@@ -25,6 +26,10 @@ register:
   password-too-short: "{prefix} &cPassword must be at least &f{min}&c characters."
   password-mismatch: "{prefix} &cPasswords do not match."
   success: "{prefix} &aRegistered!"
+  usage-captcha: "{prefix} &7To register, type: &f/register <password> <password> {code}"
+  captcha-missing: "{prefix} &cThe code is missing at the end. Type: &f/register <password> <password> {code}"
+  captcha-wrong: "{prefix} &cWrong code. Type: &f/register <password> <password> {code}"
+  captcha-kick: "&cToo many wrong codes. Rejoin to get a new one."
 
 recovery-recommend:
   line1: "{prefix} &eWe strongly recommend setting up account recovery questions, so if you forget your password you can recover it."

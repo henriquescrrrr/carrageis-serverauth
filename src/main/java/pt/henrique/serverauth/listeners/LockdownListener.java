@@ -6,8 +6,10 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.event.hanging.HangingBreakByEntityEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
@@ -16,6 +18,7 @@ import org.bukkit.event.player.*;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import io.papermc.paper.event.player.PlayerItemFrameChangeEvent;
 import org.bukkit.event.vehicle.VehicleEnterEvent;
+import org.bukkit.potion.PotionEffectType;
 import pt.henrique.serverauth.auth.LockdownService;
 import pt.henrique.serverauth.config.PluginConfig;
 import pt.henrique.serverauth.i18n.MessageService;
@@ -215,6 +218,27 @@ public final class LockdownListener implements Listener {
     public void onPlace(BlockPlaceEvent e) {
         if (!cfg.lockdown().enabled()) return;
         if (locked(e.getPlayer())) {
+            e.setCancelled(true);
+        }
+    }
+
+    // Brittle ice (26.4) cracks under a player who only lands on it: no interact and no
+    // break event, just this one.
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onChangeBlock(EntityChangeBlockEvent e) {
+        if (!cfg.lockdown().enabled()) return;
+        if (e.getEntity() instanceof Player p && locked(p)) {
+            e.setCancelled(true);
+        }
+    }
+
+    // onDamage already blocks the damage of a freezing potion (26.4) while locked, but
+    // the effect outlasts the login and is the only brewable one that then kills.
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onFreezing(EntityPotionEffectEvent e) {
+        if (!cfg.lockdown().enabled()) return;
+        if (e.getNewEffect() == null || !e.getModifiedType().equals(PotionEffectType.FREEZING)) return;
+        if (e.getEntity() instanceof Player p && locked(p)) {
             e.setCancelled(true);
         }
     }

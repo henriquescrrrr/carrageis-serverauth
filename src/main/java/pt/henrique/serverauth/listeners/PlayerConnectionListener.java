@@ -56,7 +56,7 @@ public final class PlayerConnectionListener implements Listener {
             }
 
             if (opt.isEmpty()) {
-                msg.send(p, "register.usage");
+                auth.sendRegisterUsage(p);
                 return;
             }
 

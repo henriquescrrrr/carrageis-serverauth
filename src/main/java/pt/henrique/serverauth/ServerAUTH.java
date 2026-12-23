@@ -14,9 +14,11 @@ import pt.henrique.serverauth.config.PluginConfig;
 import pt.henrique.serverauth.hook.PlayerSettingsHook;
 import pt.henrique.serverauth.i18n.MessageService;
 import pt.henrique.serverauth.listeners.CommandRedactionListener;
+import pt.henrique.serverauth.listeners.JoinVisibilityListener;
 import pt.henrique.serverauth.listeners.LockdownListener;
 import pt.henrique.serverauth.listeners.PlayerConnectionListener;
 import pt.henrique.serverauth.security.BCryptHasher;
+import pt.henrique.serverauth.security.ConsolePasswordFilter;
 import pt.henrique.serverauth.security.PasswordHasher;
 import pt.henrique.serverauth.security.SecurityLogger;
 import pt.henrique.serverauth.storage.UserRepository;
@@ -47,11 +49,23 @@ public final class ServerAUTH extends JavaPlugin {
     private SecurityLogger securityLogger;
     private SetupWebServer webServer;
     private PlayerSettingsHook settingsHook;
+    private ConsolePasswordFilter passwordFilter;
+    private JoinVisibilityListener visibilityListener;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
         this.config = PluginConfig.load(getConfig());
+
+        if (config.botProtection().filterConsolePasswords()) {
+            this.passwordFilter = new ConsolePasswordFilter();
+            if (passwordFilter.install()) {
+                getLogger().info("Console password filter active.");
+            } else {
+                passwordFilter = null;
+                getLogger().warning("Logging backend is not log4j-core; the server's own command log line will still show passwords.");
+            }
+        }
 
         this.messages = new MessageService(this, config.language());
 
@@ -77,6 +91,9 @@ public final class ServerAUTH extends JavaPlugin {
         this.authService.setLockdownService(lockdownService);
         this.twoFactorService = new TwoFactorService(this, config, messages, async, userRepository, passwordHasher, sessionService, lockdownService);
         this.authService.setTwoFactorService(twoFactorService);
+        if (config.botProtection().registerCaptcha()) {
+            this.authService.setRegisterCaptcha(new RegisterCaptcha(config.botProtection().captchaMaxAttempts()));
+        }
 
         // Security logger — centralised security event file + OP notifications
         this.securityLogger = new SecurityLogger(config, messages, getLogger(), getDataFolder());
@@ -143,6 +160,8 @@ public final class ServerAUTH extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (visibilityListener != null) visibilityListener.revealAll();
+        if (passwordFilter != null) passwordFilter.uninstall();
         if (settingsHook != null) settingsHook.unregisterSettings();
         if (webServer != null) webServer.stop();
         getServer().getMessenger().unregisterIncomingPluginChannel(this);
@@ -176,6 +195,10 @@ public final class ServerAUTH extends JavaPlugin {
                 new PlayerConnectionListener(this, config, messages, authService, lockdownService), this);
         Bukkit.getPluginManager().registerEvents(
                 new LockdownListener(config, messages, lockdownService), this);
+        if (config.botProtection().hideUntilAuthenticated()) {
+            this.visibilityListener = new JoinVisibilityListener(this, authService);
+            Bukkit.getPluginManager().registerEvents(visibilityListener, this);
+        }
     }
 
     private void registerCommands() {

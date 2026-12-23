@@ -134,6 +134,26 @@ floodgate:
   auto-login: true
 
 # ============================================================
+# Bot protection
+# ============================================================
+# Offline-mode servers are found by internet-wide scanners that join under a
+# random name, send a blind "/register x x" and leave a few seconds later.
+bot-protection:
+  # Unregistered players must add a 4-character code, shown in chat and in the
+  # title, to the end of /register:  /register <password> <password> <code>
+  register-captcha: true
+  # Wrong codes before the player is kicked (0 = never kick).
+  captcha-max-attempts: 5
+  # Hold back the join message and hide the player from the tab list and the
+  # world until they log in. Someone who leaves without logging in leaves no
+  # join or quit message behind.
+  hide-until-authenticated: true
+  # The server logs "<player> issued server command: /login <password>" before
+  # any plugin sees the command, so passwords end up in logs/latest.log. This
+  # drops that line; ServerAUTH logs its own redacted version instead.
+  filter-console-passwords: true
+
+# ============================================================
 # Two-Factor Authentication (TOTP, Google Authenticator compatible)
 # ============================================================
 two-factor:

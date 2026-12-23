@@ -44,9 +44,12 @@ public final class TitleReminderService {
                 if (!p.isOnline() || auth.isAuthenticated(p) || auth.isTwofaPending(p)) return;
 
                 if (opt.isEmpty()) {
-                    sendTitle(p,
-                            msg.raw(p, "auth.title.register"),
-                            msg.raw(p, "auth.title.register-sub"));
+                    RegisterCaptcha captcha = auth.registerCaptcha();
+                    String sub = captcha == null
+                            ? msg.raw(p, "auth.title.register-sub")
+                            : msg.raw(p, "auth.title.register-sub-captcha")
+                                    .replace("{code}", captcha.codeFor(p.getUniqueId()));
+                    sendTitle(p, msg.raw(p, "auth.title.register"), sub);
                 } else {
                     sendTitle(p,
                             msg.raw(p, "auth.title.login"),
